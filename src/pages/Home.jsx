@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -13,12 +13,29 @@ import { useDebounce } from '../hooks/useDebounce';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Otimização: Calcular produtos filtrados sem useEffect (Derived State)
+  const filteredProducts = useMemo(() => {
+    let filtered = products;
+    
+    if (selectedCategory) {
+      filtered = filtered.filter(product => product.category === selectedCategory);
+    }
+    
+    if (searchTerm) {
+      filtered = filtered.filter(product =>
+        product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (product.description && product.description.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
+    }
+    
+    return filtered;
+  }, [products, selectedCategory, searchTerm]);
 
   // Custom hooks para paginação, ordenação e filtro de preço
   const { currentPage, totalPages, currentItems, goToPage, nextPage, prevPage } = usePagination(filteredProducts);
@@ -36,7 +53,6 @@ const Home = () => {
       try {
         const [productsData, categoriesData] = await Promise.all([getProducts(), getCategories()]);
         setProducts(productsData || []);
-        setFilteredProducts(productsData || []);
         setCategories(categoriesData || []);
       } catch (err) {
         setError(err.message);
@@ -47,24 +63,10 @@ const Home = () => {
     fetchData();
   }, []);
 
-  // Aplicar filtros de categoria e pesquisa
+  // Reset para página 1 quando filtros mudam
   useEffect(() => {
-    let filtered = products;
-    
-    if (selectedCategory) {
-      filtered = filtered.filter(product => product.category === selectedCategory);
-    }
-    
-    if (searchTerm) {
-      filtered = filtered.filter(product =>
-        product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (product.description && product.description.toLowerCase().includes(searchTerm.toLowerCase()))
-      );
-    }
-    
-    setFilteredProducts(filtered);
     goToPage(1); // Reset para página 1 quando filtros mudam
-  }, [selectedCategory, searchTerm, products]);
+  }, [selectedCategory, searchTerm]);
 
   // Aplicar filtro de preço aos produtos filtrados
   const displayProducts = priceFilteredItems;
@@ -101,13 +103,28 @@ const Home = () => {
 
   return (
     <div className="page-container page-content">
-      <div className="home-header">
-        <h1>Bem-vindo ao ShopHub</h1>
-        <p className="subtitle">Descubra os melhores produtos</p>
-      </div>
+      {/* Hero Section - Landing Page */}
+      <section className="hero-section">
+        <div className="hero-content">
+          <h1 className="hero-title">O Seu Universo <br/> de Compras ✨</h1>
+          <p className="hero-subtitle">Encontre os produtos mais incríveis com preços que você vai amar. Tudo selecionado com carinho para você.</p>
+          <button className="hero-btn" onClick={() => document.getElementById('shop-area').scrollIntoView({behavior: 'smooth'})}>
+            Começar as Compras 🛍️
+          </button>
+        </div>
+        <div className="hero-image" style={{fontSize: '8rem', textAlign: 'center', animation: 'float 3s ease-in-out infinite'}}>
+           🚀
+        </div>
+      </section>
       
-      {/* Filtros e Controles */}
-      <div className="filters-container">
+      <div id="shop-area">
+        <div className="home-header">
+          <h2>Nossa Coleção</h2>
+          <p className="subtitle">Explore as novidades</p>
+        </div>
+
+        {/* Filtros e Controles */}
+        <div className="filters-container">
         <div className="filter-group">
           <label>Categoria</label>
           <select
@@ -167,6 +184,7 @@ const Home = () => {
             </button>
           </div>
         </div>
+      </div>
       </div>
 
       {/* Resultados */}

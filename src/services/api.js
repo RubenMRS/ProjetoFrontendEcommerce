@@ -68,7 +68,8 @@ const cachedRequest = async (url) => {
 
 export const getProducts = async () => {
   try {
-    const data = await cachedRequest('/products');
+    // limit=0 garante que trazemos todos os produtos para filtrar no frontend
+    const data = await cachedRequest('/products?limit=0');
     return data.products;
   } catch (error) {
     throw new Error('Não foi possível carregar produtos');

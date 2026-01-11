@@ -1,10 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCart } from '../hooks/useCart';
 import CartItem from '../components/CartItem';
 import { ShoppingCart } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 const Cart = () => {
-  const { cart, getTotal } = useCart();
+  const { cart, getTotal, clearCart } = useCart();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const navigate = useNavigate();
+
+  const handleCheckout = () => {
+    setIsCheckingOut(true);
+    // Simular processo de pagamento
+    setTimeout(() => {
+      toast.success("Pagamento aprovado! 🎉");
+      setTimeout(() => {
+        try {
+          if (typeof clearCart === 'function') {
+            clearCart();
+          } else {
+            // Fallback: Limpa localStorage e recarrega se clearCart não existir
+            localStorage.setItem('cart', JSON.stringify([]));
+            window.location.href = '/';
+            return;
+          }
+        } catch (error) {
+          console.error("Erro ao limpar carrinho", error);
+        }
+        setIsCheckingOut(false);
+        toast.success("Pedido enviado com sucesso! 📦");
+        navigate('/');
+      }, 1500);
+    }, 2000);
+  };
 
   return (
     <div className="page-container page-content">
@@ -30,9 +59,23 @@ const Cart = () => {
               <span className="cart-total-label">Total:</span>
               <span className="cart-total-value">${getTotal().toFixed(2)}</span>
             </div>
-            <button className="checkout-btn">
-              ✓ Finalizar Compra
+            <button 
+              className="checkout-btn"
+              onClick={handleCheckout}
+              disabled={isCheckingOut}
+            >
+              {isCheckingOut ? 'Processando...' : '✓ Finalizar Compra'}
             </button>
+          </div>
+        </div>
+      )}
+
+      {isCheckingOut && (
+        <div className="modal-overlay">
+          <div className="modal-content" style={{textAlign: 'center'}}>
+            <div className="spinner" style={{margin: '0 auto 20px'}}></div>
+            <h2>Processando Pagamento...</h2>
+            <p>Por favor, aguarde enquanto confirmamos seu pedido.</p>
           </div>
         </div>
       )}

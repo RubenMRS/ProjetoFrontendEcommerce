@@ -1,76 +1,69 @@
-# 🛍️ ShopHub - E-commerce Moderno
+# 🛍️ ShopHub
 
-Uma aplicação frontend completa e profissional em React para uma loja online, com funcionalidades avançadas incluindo paginação, ordenação, filtros de preço, sistema de favoritos, carrinho persistente, e muito mais!
+**ShopHub** é uma aplicação de e-commerce frontend desenvolvida em React, focada em proporcionar uma experiência de compra fluida, moderna e visualmente agradável. Este projeto simula uma loja online completa, consumindo a API DummyJSON com otimizações de performance e uma interface cuidada.
 
-## ✨ Principais Funcionalidades
+> **Desenvolvido por:** Rúben Silva & Rui Areal
+>
+> **Contexto:** Projeto desenvolvido para a cadeira de Programação Web (Front-End)
 
-### 🔍 Filtros e Busca Avançados
-- **Filtro por Categoria**: Dropdown dinâmico com todas as categorias
-- **Pesquisa em Tempo Real**: Busca por nome e descrição
-- **Ordenação**: 6 opções (padrão, preço asc/desc, nome asc/desc, rating)
-- **Filtro de Preço**: 5 intervalos predefinidos + botão limpar
-- **Paginação**: 12 produtos por página com navegação intuitiva
-- **Contadores**: Exibe quantidade de produtos filtrados
+---
 
-### ❤️ Sistema de Favoritos
-- Adicionar/remover produtos com clique no ícone de coração
-- Página dedicada para visualizar todos os favoritos
-- Badge contador na navbar
-- Persistência em localStorage
-- Notificações toast ao adicionar/remover
+## 🚀 Visão Geral
 
-### 🛒 Carrinho de Compras
-- Adicionar/remover produtos com confirmação modal
-- Alterar quantidade com botões + e -
-- Modal de confirmação antes de remover item
-- Cálculo automático de subtotal e total
-- Persistência em localStorage
-- Contador dinâmico na navbar
-- Sincronização entre abas
+O objetivo deste projeto foi criar uma Single Page Application (SPA) robusta que não apenas lista produtos, mas oferece uma experiência de utilizador (UX) completa. Diferente de templates genéricos, o ShopHub implementa um design system próprio com tema "Pastel/Glassmorphism" e resolve problemas reais de consumo de API (como paginação e cache).
 
-### 📱 Interface Moderna
-- **Design Dark Mode**: Tema escuro profissional
-- **Glassmorphism Effects**: Efeitos de vidro fosco nos componentes
-- **Animações Suaves**: Transições e hover effects
-- **Skeleton Loading**: Carregamento com placeholder animado
-- **Scroll To Top**: Botão que aparece ao descer
-- **Footer Completo**: Links e redes sociais
-- **Breadcrumbs**: Navegação automática (Home > Categoria > Produto)
-- **Responsivo**: Mobile, tablet e desktop
+### O que torna este projeto único?
+*   **Identidade Visual**: Uma paleta de cores pastel (Rosa, Menta, Lilás) com efeitos de vidro (glassmorphism), fugindo do padrão comum.
+*   **Performance Real**: Implementação de cache local para requisições API e uso de `useMemo` para filtragem instantânea no frontend.
+*   **Feedback ao Utilizador**: O utilizador nunca fica "no escuro". Existem estados de loading (Skeletons), mensagens de erro amigáveis, toasts para ações e modais de confirmação.
 
-### 🛡️ Confiabilidade
-- **Error Boundary**: Captura erros de renderização
-- **Cache de API**: TTL de 5 minutos
-- **Retry Automático**: 3 tentativas em falhas
-- **Validação PropTypes**: Segurança de tipos em dev
-- **Timeout de API**: 10 segundos nas requisições
+---
 
-## 🎯 Stack Tecnológica
+## ✨ Funcionalidades Detalhadas
 
-```
-Frontend:
-- React 19.2.0
-- React Router DOM 7.11.0
-- Vite 7.2.4 (Build tool)
+### 1. Catálogo e Descoberta
+*   **Landing Page Imersiva**: Secção Hero com animações CSS e scroll suave para a loja.
+*   **Filtragem Inteligente**:
+    *   *Pesquisa Global*: Busca por nome e descrição em todo o catálogo (não apenas na página atual).
+    *   *Filtros Combinados*: Categoria + Preço + Texto funcionam em conjunto.
+    *   *Ordenação*: 6 critérios, incluindo relevância e avaliação.
+*   **Paginação Customizada**: Hook `usePagination` criado do zero para navegar por 12 itens/página.
 
-Styling:
-- Custom CSS com variáveis
-- Glassmorphism & Animações
+### 2. Experiência de Compra (Carrinho)
+*   **Persistência**: O carrinho sobrevive a recarregamentos de página (localStorage).
+*   **Gestão de Quantidade**: Controles intuitivos (+/-) e cálculo automático de totais.
+*   **Checkout Simulado**: Processo de finalização com feedback visual, loading states e limpeza automática do carrinho após "sucesso".
+*   **Segurança**: Modais de confirmação antes de remover itens importantes.
 
-UI & Notificações:
-- Lucide React (Ícones)
-- React Hot Toast (Notificações)
+### 3. Lista de Desejos (Favoritos)
+*   **Acesso Rápido**: Botão de coração em cada card de produto.
+*   **Gestão Centralizada**: Página dedicada para ver produtos guardados.
+*   **Integração**: Adicione ao carrinho diretamente da lista de favoritos.
 
-API & Estado:
-- Axios com interceptors
-- Context API
-- Custom Hooks
+### 4. Arquitetura Técnica
+*   **API Service Centralizado**: Camada de abstração sobre o Axios com:
+    *   *Interceptores*: Para logs e tratamento de erros.
+    *   *Retry Automático*: Tenta refazer pedidos falhados até 3 vezes.
+    *   *Cache*: Evita chamadas repetidas à API num intervalo de 5 minutos.
+*   **Custom Hooks**: Lógica separada da UI (`useCart`, `usePriceFilter`, `useSort`, `useDebounce`).
 
-Validação:
-- PropTypes
-```
+---
+
+## 🛠️ Stack Tecnológica
+
+*   **Core**: React 19, Vite
+*   **Roteamento**: React Router DOM 7
+*   **Estado Global**: Context API (CartContext, FavoritesContext)
+*   **Estilos**: CSS Modules com Variáveis CSS (Design System próprio)
+*   **Ícones**: Lucide React
+*   **Notificações**: React Hot Toast
+*   **Dados**: DummyJSON API
+
+---
 
 ## 📁 Estrutura do Projeto
+
+A organização segue as melhores práticas de separação de responsabilidades:
 
 ```
 src/
@@ -272,16 +265,8 @@ Grid adapta automaticamente com auto-fill.
 - Dark/Light toggle
 - PWA
 
-## 📄 Licença
-
-MIT License - Use livremente
-
----
-
 ## 👨‍💻 Desenvolvido Com ❤️
 
 **React 19** + **Vite** + Muita atenção aos detalhes
 
 Compatível com Chrome, Firefox, Safari, Edge (versões modernas)
-
-**Última atualização:** 2024
